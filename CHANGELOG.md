@@ -5,7 +5,7 @@
 - Reduced the shared storage limit from 5 GB to 1 GB, leaving up to 9 GB-month of the account's Standard R2 allowance for other apps, depending on account-wide usage.
 - Updated the upload error, storage usage label, and deployment notes.
 - Files: `worker.js`, `app.js`, `README.md`, `CHANGELOG.md`.
-- Publish status: **Pending deployment**.
+- Publish status: **Deployed to UTVT** (version `48f68178-36e8-4ed8-b9aa-e9abd16fce54`).
 
 Record each app change here with its date, summary, files, and publish status. Keep the newest entry first.
 
