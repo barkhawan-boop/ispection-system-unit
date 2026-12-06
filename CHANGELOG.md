@@ -29,3 +29,8 @@ Record each app change here with its date, summary, files, and publish status. K
 
 - Add an entry after each code change and update its publish status only after confirming the Cloudflare deployment result.
 - Preserve previous entries; do not overwrite the history.
+## UTVT deployment
+
+- Added the `user_data` D1 migration for cloud sync on a fresh database.
+- Excluded the local `.git` repository from public static assets.
+
