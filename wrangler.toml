@@ -1,0 +1,26 @@
+name = "ispection-system-unit"
+main = "worker.js"
+account_id = "f8be619d5292e32a0104034dfe118ec1"
+compatibility_date = "2026-10-04"
+workers_dev = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/storage-api/*", "/boss"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ispection-system-unit-data"
+database_id = "3583d21c-4f2c-422e-84b5-62a97ef051ec"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "ispection-system-unit-files"

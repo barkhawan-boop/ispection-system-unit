@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>کاری مانگانەی سەرپەرشتیارانی پەروەردەیی</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=notes-close-20261201c">
+  <script src="assets/vendor/jszip.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>کاری مانگانەی سەرپەرشتیارانی پەروەردەیی</h1>
+      <p>خشتەی چاڵاکی ڕۆژانە و پوختەی مانگانە</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="button primary" id="fileStorageButton">پەڕگەکان</button>
+      <button type="button" class="button ghost" id="printSummaryButton">چاپکردنی پوختە</button>
+      <button type="button" class="button print" id="printButton">چاپکردنی هەموو</button>
+      <button type="button" class="button primary" id="inspectorNoteButton">یاداشت</button>
+      <button type="button" class="button primary" id="excelButton">دابەزاندنی Excel</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <nav class="tabs" id="tabs" aria-label="خشتەکان"></nav>
+
+    <section class="panel main-page-panel" id="summaryPanel">
+      <div class="main-sheet" id="mainSheet" aria-label="پەڕەی سەرەکی">
+        <div class="main-meta">
+          <label class="main-cell">
+            <span>ساڵی خوێندن</span>
+            <input id="mainStudyYearInput" type="text" autocomplete="off">
+          </label>
+          <label class="main-cell">
+            <span>سەرۆک بەش</span>
+            <input id="mainHeadInput" type="text" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="main-table-wrap">
+          <table class="main-list-table">
+            <colgroup>
+              <col class="main-index-col">
+              <col class="main-name-col">
+              <col class="main-phone-col">
+              <col class="main-series-col">
+              <col class="main-schools-col">
+              <col class="main-action-col">
+            </colgroup>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ناوی سەرپەرشتیارەکان</th>
+              <th>ژمارەی مۆبایل</th>
+              <th>زنجیرە</th>
+              <th>ژمارەی قوتابخانەکانی</th>
+              <th>سڕینەوە</th>
+            </tr>
+          </thead>
+          <tbody id="mainInspectorsBody"></tbody>
+        </table>
+          <div class="main-actions">
+            <button type="button" class="button primary" id="addInspectorButton">زیادکردنی سەرپەرشتیار</button>
+            <button type="button" class="button print" id="mainSaveButton">هەڵگرتن</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="inspectorPanel" hidden>
+      <div class="panel-heading">
+        <h2 id="inspectorTitle"></h2>
+        <span id="inspectorMeta"></span>
+      </div>
+
+      <div class="field-grid inspector-settings">
+        <label>
+          <span>ساڵی</span>
+          <select id="inspectorActivityYearInput"></select>
+        </label>
+        <label>
+          <span>مانگ</span>
+          <select id="inspectorMonthInput"></select>
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="activity-table">
+          <thead>
+            <tr>
+              <th>ڕۆژ</th>
+              <th>ڕێکەوت</th>
+              <th>کورتەی کارو چاڵاکی ئەنجامدراو</th>
+            </tr>
+          </thead>
+          <tbody id="activitiesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="split inspector-ending">
+        <section class="subpanel">
+          <h3>ئاماری قوتابخانەکان</h3>
+          <div class="mini-grid" id="schoolCounts"></div>
+        </section>
+        <section class="subpanel">
+          <h3>چالاکیەکان</h3>
+          <div class="mini-grid stats-grid" id="statCounts"></div>
+        </section>
+      </div>
+
+      <div class="inspector-actions inspector-actions-bottom">
+        <button type="button" class="button ghost" id="inspectorSaveButton">هەڵگرتن</button>
+        <button type="button" class="button print" id="inspectorPrintButton">چاپکردن</button>
+        <button type="button" class="button send" id="inspectorSendButton">ناردن</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="print-root" id="printRoot" aria-hidden="true"></div>
+
+  <datalist id="activityPresets">
+    <option value="ئامادەبوون لە فەرمانگە"></option>
+    <option value="پشوو"></option>
+    <option value="سەرپەرشتیاری قوتابخانە : "></option>
+    <option value="لێژنەی هەڵسەنگاندنی دەرەکی: "></option>
+  </datalist>
+
+  <dialog class="note-dialog" id="noteDialog">
+    <form id="noteForm" class="note-form">
+      <button type="button" class="button ghost note-dialog-close" id="noteCloseButton" aria-label="داخستن">×</button>
+      <div class="note-history-controls">
+        <label for="noteSavedSelect">یاداشتە پاشەکەوتکراوەکان</label>
+        <select id="noteSavedSelect" aria-label="یاداشتە پاشەکەوتکراوەکان"></select>
+        <button type="button" class="button ghost" id="noteNewButton">یاداشتی نوێ</button>
+        <button type="button" class="button danger" id="noteDeleteButton">سڕینەوەی ئەم یاداشتە</button>
+      </div>
+
+      <div class="note-fields">
+        <label>
+          <span>ژمارە</span>
+          <input id="noteNumberInput" name="letterNumber" type="text" value="١" autocomplete="off">
+        </label>
+        <label>
+          <span>ڕێکەوت</span>
+          <input id="noteDateInput" name="date" type="date" required>
+        </label>
+        <label class="note-wide">
+          <span>بۆ</span>
+          <input id="noteRecipientInput" name="recipient" type="text" list="noteRecipients" value="سەرپەرشتیارى یه‌كه‌م" required autocomplete="off">
+          <datalist id="noteRecipients"></datalist>
+        </label>
+        <label class="note-wide">
+          <span>بابەت</span>
+          <input id="noteSubjectInput" name="subject" type="text" required autocomplete="off">
+        </label>
+        <label class="note-wide">
+          <span>ناوەڕۆک</span>
+          <textarea id="noteBodyInput" name="body" rows="8" required></textarea>
+        </label>
+        <label>
+          <span>ناوی سەرپەرشتیار</span>
+          <input id="noteSenderDisplay" type="text" readonly>
+          <input id="noteSenderInput" name="sender" type="hidden">
+        </label>
+        <label>
+          <span>پلە</span>
+          <input id="noteRoleInput" name="role" type="text" value="سەرپەرشتيارى پەروەردەیی" autocomplete="off">
+        </label>
+        <label class="note-wide">
+          <span>ژمارەی مۆبایل</span>
+          <input id="notePhoneDisplay" type="tel" readonly>
+          <input id="notePhoneInput" name="phone" type="hidden">
+        </label>
+      </div>
+
+      <div class="note-dialog-actions">
+        <button type="button" class="button ghost" id="noteCancelAction">پاشگەزبوونەوە</button>
+        <button type="button" class="button primary" id="noteSaveButton">پاشەکەوتکردن</button>
+        <button type="button" class="button print" id="notePrintButton">چاپکردن</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="note-dialog file-dialog" id="fileStorageDialog" aria-labelledby="fileStorageTitle">
+    <section class="note-form">
+      <div class="note-dialog-heading">
+        <div>
+          <h2 id="fileStorageTitle">پەڕگەکان</h2>
+          <p>پەڕگەکان باربکە، دابەزێنە یان بسڕەوە.</p>
+        </div>
+        <button type="button" class="button ghost note-close" id="fileStorageClose" aria-label="داخستن">×</button>
+      </div>
+      <div class="file-storage-summary">
+        <div class="file-storage-label"><strong>شوێنی بەکارهاتوو</strong><span id="fileStorageUsageText">0 B / 5 GB</span></div>
+        <progress id="fileStorageUsageBar" max="100" value="0" aria-label="بڕی شوێنی بەکارهاتوو"></progress>
+      </div>
+      <div class="file-upload-controls">
+        <label class="file-picker-label" for="fileStoragePicker">پەڕگە هەڵبژێرە</label>
+        <input id="fileStoragePicker" type="file" multiple>
+        <button type="button" class="button primary" id="fileStorageUpload">بارکردن</button>
+      </div>
+      <p class="file-storage-status" id="fileStorageStatus" role="status" aria-live="polite"></p>
+      <div class="file-storage-list" id="fileStorageList" aria-live="polite"></div>
+    </section>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=notes-close-20261201c"></script>
+</body>
+</html>
