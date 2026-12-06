@@ -7,4 +7,6 @@ migrations
 tmp-note-template
 tmp-note-template/**
 .wrangler/
+.git/
+.git/**
 schema.sql
