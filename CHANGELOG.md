@@ -1,5 +1,12 @@
 # App update registry
 
+## 2026-12-07 — Reduce app file storage quota to 1 GB
+
+- Reduced the shared storage limit from 5 GB to 1 GB, leaving up to 9 GB-month of the account's Standard R2 allowance for other apps, depending on account-wide usage.
+- Updated the upload error, storage usage label, and deployment notes.
+- Files: `worker.js`, `app.js`, `README.md`, `CHANGELOG.md`.
+- Publish status: **Pending deployment**.
+
 Record each app change here with its date, summary, files, and publish status. Keep the newest entry first.
 
 ## 2026-12-01 — Add close button to inspector note modal

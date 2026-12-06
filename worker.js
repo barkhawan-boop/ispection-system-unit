@@ -9,7 +9,7 @@ function jsonResponse(value, init = {}) {
   });
 }
 
-const FILE_STORAGE_LIMIT = 5_000_000_000;
+const FILE_STORAGE_LIMIT = 1_000_000_000;
 const FILE_UPLOAD_PART_SIZE = 8 * 1024 * 1024;
 
 function fileError(message, status = 400) {
@@ -69,7 +69,7 @@ async function handleFilesRequest(request, env, url) {
     const name = cleanFileName(body?.name);
     const size = Number(body?.size);
     if (!name || !Number.isSafeInteger(size) || size < 1 || size > FILE_STORAGE_LIMIT) {
-      return fileError("Choose a file between 1 byte and 5 GB.", 400);
+      return fileError("Choose a file between 1 byte and 1 GB.", 400);
     }
     const id = crypto.randomUUID();
     const key = `files/${id}`;
@@ -77,7 +77,7 @@ async function handleFilesRequest(request, env, url) {
     const reservation = await env.DB.prepare(
       "UPDATE file_storage_usage SET used_bytes = used_bytes + ?1 WHERE id = 1 AND used_bytes + ?1 <= ?2 RETURNING used_bytes",
     ).bind(size, FILE_STORAGE_LIMIT).first();
-    if (!reservation) return fileError("The 5 GB storage limit is full. Ask the storage manager to make space.", 413);
+    if (!reservation) return fileError("The 1 GB storage limit is full. Ask the storage manager to make space.", 413);
 
     try {
       await env.DB.prepare(

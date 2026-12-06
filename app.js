@@ -624,7 +624,7 @@ function bindEvents() {
 }
 
 const FILE_UPLOAD_CHUNK_SIZE = 8 * 1024 * 1024;
-const FILE_STORAGE_LIMIT_BYTES = 5_000_000_000;
+const FILE_STORAGE_LIMIT_BYTES = 1_000_000_000;
 
 function formatFileSize(bytes) {
   const size = Number(bytes) || 0;
@@ -660,7 +660,7 @@ async function refreshFileStorage() {
     const { files, usedBytes, limitBytes } = await fileApiRequest("/storage-api/files");
     const quota = Number(limitBytes) || FILE_STORAGE_LIMIT_BYTES;
     const used = Number(usedBytes) || 0;
-    document.getElementById("fileStorageUsageText").textContent = `${formatFileSize(used)} / 5 GB`;
+    document.getElementById("fileStorageUsageText").textContent = `${formatFileSize(used)} / 1 GB`;
     document.getElementById("fileStorageUsageBar").value = Math.min(100, (used / quota) * 100);
     list.innerHTML = (files || []).map((file) => `
       <article class="stored-file-row">
